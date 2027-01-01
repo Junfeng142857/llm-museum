@@ -98,11 +98,18 @@
     document.querySelectorAll('header [aria-expanded]').forEach(b=>b.setAttribute('aria-expanded','false'));
   }
   function home() {
+    const published = document.body.dataset.published;
+    const stamp = Date.parse(published);
+    const date = Number.isFinite(stamp) ? new Intl.DateTimeFormat('en-GB', {
+      day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Singapore'
+    }).format(stamp) : '';
     return `<section class="atrium">
       <img fetchpriority="high" class="entrance" src="${art('entrance.webp')}" alt="A brain sculpted from glowing brass threads in a vaulted museum hall">
       <div class="wrap hero">
         <div class="intro">
-          <div class="eyebrow ornament"><i></i>${star} Interactive Archive</div>
+          <div class="eyebrow ornament"><i></i>${star} Interactive Archive
+            ${date ? `<span class="published">Published <time datetime="${esc(published)}">${date}</time></span>` : ''}
+          </div>
           <h1>${esc(museum.name).replace(/^The /,'<em>The</em> ')}</h1>
           <p>${esc(museum.introduction)}</p>
           <div class="visit"><a class="primary" href="${hallPath(halls[0])}">Start the tour ${icon('arrow',21)}</a>

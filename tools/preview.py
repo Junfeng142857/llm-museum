@@ -6,6 +6,7 @@ import base64
 import json
 import re
 import shutil
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -110,6 +111,8 @@ def main():
     if args.check:
         return
     template = (ROOT / 'index.html').read_text().split('---\n', 2)[-1]
+    built = datetime.now(timezone.utc).isoformat(timespec='seconds')
+    template = template.replace('{{ site.time | date_to_xmlschema }}', built)
     payload = json.dumps(data, ensure_ascii=False).replace('<', r'\u003c')
     html, count = re.subn(r'\{\{ site\.data\.museum .*? \}\}', lambda _: payload, template)
     require(count == 1, 'Check the Jekyll data tag in index.html')

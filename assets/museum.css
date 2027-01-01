@@ -61,6 +61,7 @@ header{position:relative;z-index:5;border-bottom:1px solid #d2bf832e}
 .ornament{gap:0;letter-spacing:.24em}
 .ornament i{width:38px;height:1px;background:var(--gold)}
 .ornament svg{margin:0 14px 0 -3px}
+.published{margin-left:16px;padding-left:16px;border-left:1px solid #e3be7d80;font-size:12px;line-height:1.15;letter-spacing:.025em;text-transform:none;font-weight:400;color:#e6d5b6;white-space:nowrap}
 .atrium .eyebrow,.hall-front .eyebrow{color:var(--gold)}
 .atrium h1{font-size:clamp(70px,6.5vw,110px);letter-spacing:-.05em;margin:18px 0 18px;white-space:nowrap}
 .atrium h1 em{font-weight:400;letter-spacing:-.055em}
@@ -221,6 +222,9 @@ dialog .close{position:absolute;top:20px;right:20px;z-index:1;background:var(--p
   .hero{min-height:415px;padding-block:47px}
   .entrance{object-position:54% center}
   .intro{max-width:55%}
+  .ornament{letter-spacing:.14em}
+  .ornament i{width:22px}
+  .published{margin-left:10px;padding-left:10px}
   .atrium h1{font-size:6.9vw}
   .intro p{font-size:16px;max-width:23em}
   .visit{gap:23px}
@@ -264,8 +268,6 @@ dialog .close{position:absolute;top:20px;right:20px;z-index:1;background:var(--p
   .ornament,.visit{justify-content:center}
   .eyebrow{font-size:10px}
   .ornament i,.ornament svg{display:none}
-  .ornament{gap:12px}
-  .ornament:before,.ornament:after{content:"";width:24px;height:1px;background:#d6b271a1}
   .atrium h1{font-size:clamp(36px,11.65vw,67px);margin:12px 0}
   .intro p{font-size:16px;margin:auto;max-width:26em;line-height:1.55}
   .visit{margin:22px 0 0;gap:24px}
@@ -336,6 +338,8 @@ dialog .close{position:absolute;top:20px;right:20px;z-index:1;background:var(--p
   .slider output{grid-area:1/2}
 }
 @media(max-width:375px){
+  .ornament{flex-direction:column;gap:4px}
+  .published{margin:0;padding:0;border:0}
   .visit,.actions{gap:12px}
   .visit a,.visit button{font-size:13px;gap:7px}
   .section-heading svg{display:none}

@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright, expect
@@ -15,12 +16,19 @@ def smoke(page, url):
     doc = json.loads(page.locator('#catalog').text_content())
     exhibits = [x for h in doc['halls'] for x in h['exhibits']]
     expect(page.locator('.cards a')).to_have_count(len(doc['halls']))
+    published = page.locator('.atrium time')
+    stamp = datetime.fromisoformat(published.get_attribute('datetime').replace('Z', '+00:00'))
+    local = stamp.astimezone(timezone(timedelta(hours=8)))
+    months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
+    assert published.inner_text().replace('Sept ', 'Sep ') == f"{local.day} {months[local.month-1]} {local.year}"
     page.evaluate('document.fonts.ready')
     check_width = "() => document.documentElement.scrollWidth <= window.innerWidth + 1"
     assert page.evaluate(check_width), 'horizontal overflow'
     assert page.evaluate('Array.from(document.images).every(img=>img.complete && img.naturalWidth>0)')
     # A guided visit must reach every label, including the single-exhibit hall.
     page.locator('.visit a').click()
+    expect(page.locator('.hall')).to_be_visible()
+    expect(published).to_have_count(0)
     for ex in exhibits:
         expect(page.locator('.label h2')).to_have_text(ex['name'])
         assert page.evaluate(check_width), ex['id']
