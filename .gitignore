@@ -1,0 +1,10 @@
+_site/
+.sass-cache/
+.jekyll-cache/
+dist/
+__pycache__/
+.venv/
+.DS_Store
+vendor/
+.bundle/
+Gemfile.lock

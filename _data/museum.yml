@@ -1,0 +1,356 @@
+# Content and ordering live here. A hall's image is relative to assets/halls/.
+# Use a stable, unique id for each hall and exhibit. A demo is optional.
+# Years mark the selected publication or milestone, not necessarily the first use.
+museum:
+  name: The LLM Museum
+  introduction: Explore the breakthroughs that shaped large language models and the ideas that took their place.
+  motto: All exhibits are subject to recall into production.
+  about:
+    - A design can be brilliant, change the field, and still disappear from the next generation of models. This museum follows what happened to those designs.
+    - Our focus is the text backbone of general-purpose generative models. Many of the ideas here are still at work in translation, retrieval, speech and smaller systems. Each date marks a paper or a use of the idea worth remembering.
+    - The last hall asks what might be next. Its predictions are open questions. The interactive examples use small, illustrative numbers unless they explicitly cite a measurement.
+    - The objects in these galleries are AI-generated illustrations of imaginary museum installations. The research is real. Follow the paper links on each label to explore the evidence.
+
+halls:
+  - id: transformer
+    name: The Original Transformer
+    image: transformer.webp
+    alt: Six glass plates suspended on golden filaments in a teal gallery
+    color: '#0e3935'
+    intro: In 2017, a translation model put attention center stage. Trace which parts of its design survived and which gave way.
+    exhibits:
+      - id: sinusoidal
+        name: Sinusoidal Positional Encoding
+        year: 2017
+        idea: How does a model know which word came first? The original Transformer gave each position a fingerprint made of sine and cosine waves, then added it to the token embedding.
+        change: RoPE moved the trigonometry inside attention. It rotates queries and keys so their dot product depends on relative distance. The waves survived. Their job changed.
+        demo: waves
+        papers:
+          - [Attention Is All You Need, 'https://arxiv.org/abs/1706.03762']
+          - [RoFormer, 'https://arxiv.org/abs/2104.09864']
+
+      - id: absolute
+        name: Learned Position Embeddings
+        year: 2018
+        idea: Give each position its own trainable vector. In BERT, the model adds that vector to its token and segment embeddings. The meaning of “fifth in line” emerges during training.
+        change: A lookup table has a last row. Extending it takes extra work. Rotary embeddings use a position-dependent calculation, though longer inputs still need testing and often adaptation.
+        demo: table
+        papers:
+          - [BERT, 'https://arxiv.org/abs/1810.04805']
+          - [RoFormer, 'https://arxiv.org/abs/2104.09864']
+
+      - id: mha
+        name: Multi-Head Attention
+        year: 2017
+        idea: Each attention head could learn a different way to relate words, with independent query, key and value projections. Keeping every head’s keys and values gets expensive as a conversation grows.
+        change: Grouped-query attention (GQA) lets several query heads share one set of keys and values. The many perspectives remain. Each past token now takes less space to remember.
+        demo: heads
+        papers:
+          - [Attention Is All You Need, 'https://arxiv.org/abs/1706.03762']
+          - [Grouped-Query Attention, 'https://arxiv.org/abs/2305.13245']
+
+      - id: postnorm
+        name: Post-LayerNorm
+        year: 2017
+        idea: The original Transformer added the output of each sublayer to its input and normalized the sum. This kept the scale of the combined signal under control.
+        change: Moving normalization before each sublayer leaves the residual path clear. Researchers found better-behaved gradients at initialization. Some models now normalize in several places.
+        demo: flow
+        views:
+          - label: Post-norm
+            steps: [Input, Sublayer, Add input, Normalize]
+            note: The combined result passes through normalization.
+          - label: Pre-norm
+            steps: [Input, Normalize, Sublayer, Add input]
+            note: The original input reaches the last addition unchanged.
+        papers:
+          - [On Layer Normalization in the Transformer Architecture, 'https://arxiv.org/abs/2002.04745']
+
+      - id: layernorm
+        name: Layer Normalization
+        year: 2016
+        idea: For each token, subtract the mean of its features and divide by their standard deviation. LayerNorm stabilizes the scale of the signal without relying on other examples in a batch.
+        change: RMSNorm drops the centering step. It divides by the root mean square, a simpler operation that works well in many language models. LayerNorm remains common elsewhere.
+        demo: norm
+        papers:
+          - [Layer Normalization, 'https://arxiv.org/abs/1607.06450']
+          - [Root Mean Square Layer Normalization, 'https://arxiv.org/abs/1910.07467']
+
+      - id: relu
+        name: The ReLU Feed-Forward Layer
+        year: 2017
+        idea: Each position passed through two linear maps. In between, a rectified linear unit (ReLU) kept positive values and set every negative value to zero. Simple and cheap.
+        change: Gated layers such as SwiGLU let a second projection modulate the first one, feature by feature. The extra projection can be offset by making the inner layer narrower.
+        demo: relu
+        papers:
+          - [Attention Is All You Need, 'https://arxiv.org/abs/1706.03762']
+          - [GLU Variants Improve Transformer, 'https://arxiv.org/abs/2002.05202']
+
+      - id: gelu
+        name: The GELU Feed-Forward Layer
+        year: 2018
+        idea: BERT popularized a smoother activation in language models. GELU scales a number by its position on the normal distribution’s cumulative curve. Some negative signal still gets through.
+        change: Plain GELU blocks gave ground to gated designs. GELU itself has an afterlife in GEGLU, which applies it to a gate before multiplying by another learned projection.
+        demo: gelu
+        papers:
+          - [Gaussian Error Linear Units, 'https://arxiv.org/abs/1606.08415']
+          - [BERT, 'https://arxiv.org/abs/1810.04805']
+          - [GLU Variants Improve Transformer, 'https://arxiv.org/abs/2002.05202']
+
+      - id: encoder-decoder
+        name: The Two-Stack Transformer
+        year: 2017
+        idea: An encoder reads the entire source sentence. A separate decoder writes the translation one token at a time, consulting the encoder through cross-attention as it writes.
+        change: Decoder-only language models can put the prompt and answer in one sequence and apply one causal stack. Two-stack models remain useful for tasks with distinct inputs and outputs.
+        demo: flow
+        views:
+          - label: Two stacks
+            steps: [Source, Encoder, Decoder, Translation]
+            note: At each step, the decoder can attend to all encoded source tokens.
+          - label: One stack
+            steps: [Prompt, Decoder, Next token]
+            note: Append the new token to the prompt and repeat with the same decoder.
+        papers:
+          - [Attention Is All You Need, 'https://arxiv.org/abs/1706.03762']
+          - [LLaMA, 'https://arxiv.org/abs/2302.13971']
+
+  - id: roads
+    name: Roads Less Taken
+    image: roads.webp
+    alt: A brass armillary sphere with a glowing sun in a vaulted observatory
+    color: '#482d1d'
+    intro: Explore the trade-offs between speed, memory and context that sent language models down different paths.
+    exhibits:
+      - id: alibi
+        name: ALiBi
+        year: 2021
+        idea: Train on short sequences and test on longer ones. Attention with Linear Biases subtracts a distance penalty from each attention score. Different heads use different slopes.
+        change: BLOOM and MPT used this elegant trick. A strong penalty can make distant details harder to retrieve. RoPE and its context extension methods became the more popular path.
+        demo: alibi
+        papers:
+          - ['Train Short, Test Long', 'https://arxiv.org/abs/2108.12409']
+          - [BLOOM, 'https://arxiv.org/abs/2211.05100']
+          - [Position encoding comparisons, 'https://sebastianraschka.com/supplementary/positional-embeddings/']
+
+      - id: adaptive-softmax
+        name: Adaptive Softmax
+        year: 2016
+        idea: A handful of words appear constantly. Many hardly ever appear. Adaptive softmax used a shortlist for frequent words and groups for rare ones, reducing the average work to train on a target word.
+        change: Many modern language models score a whole subword vocabulary in one dense projection. The older design is still worth a look when the vocabulary is very large and heavily skewed.
+        demo: flow
+        views:
+          - label: Common word
+            steps: [Context, Shortlist, the]
+            note: The frequent word has a direct entry in the first distribution.
+          - label: Rare word
+            steps: [Context, Shortlist, Rare group, astrolabe]
+            note: The probability of a rare word multiplies the group probability by its probability within that group.
+        papers:
+          - [Efficient Softmax Approximation for GPUs, 'https://arxiv.org/abs/1609.04309']
+          - [Transformer-XL, 'https://arxiv.org/abs/1901.02860']
+
+      - id: mqa
+        name: Multi-Query Attention
+        year: 2019
+        idea: What if every query head could read from the same set of keys and values? Multi-query attention (MQA) sharply reduced the amount of data to read during generation.
+        change: Strict sharing can cost some quality. GQA offers an intermediate number of key-value heads. MQA still makes sense when memory bandwidth matters most.
+        demo: heads
+        start: 1
+        papers:
+          - [Fast Transformer Decoding, 'https://arxiv.org/abs/1911.02150']
+          - [Grouped-Query Attention, 'https://arxiv.org/abs/2305.13245']
+
+      - id: transformer-xl
+        name: Transformer-XL
+        year: 2019
+        idea: Cutting a book into training segments can split a thought in half. Transformer-XL reused hidden states from earlier segments so a new segment could consult its recent past.
+        change: Longer training windows, sliding attention and recurrent hybrids offer other ways to extend context. The old question persists. How much of the past should each layer carry forward?
+        demo: memory
+        papers:
+          - [Transformer-XL, 'https://arxiv.org/abs/1901.02860']
+          - [Longformer, 'https://arxiv.org/abs/2004.05150']
+
+      - id: xlnet
+        name: XLNet
+        year: 2019
+        idea: Could a model learn from words on both sides while predicting one token at a time? XLNet varied the order of prediction during training. The positions of the words stayed put.
+        change: Left-to-right prediction is a direct fit for generating a continuation, and came to dominate chat models. XLNet remains a clever example of the difference between word order and prediction order.
+        demo: order
+        papers:
+          - [XLNet, 'https://arxiv.org/abs/1906.08237']
+
+  - id: origins
+    name: The Early Years
+    image: before.webp
+    alt: A silver reel-to-reel computer in a slate blue computing hall
+    color: '#1c3347'
+    intro: From a single vector for each word to a memory that spans a sentence, see how machines learned to use context.
+    exhibits:
+      - id: word2vec
+        name: Word2Vec
+        year: 2013
+        idea: Guess a word from its neighbors or use a word to predict its neighbors. The learned coordinates made relationships between words measurable. Similar contexts often placed words near one another.
+        change: A single stored vector for “bank” has to cover rivers and finance. In today’s models the starting embedding is still a lookup, but the layers above it build a different representation for each use.
+        demo: context
+        papers:
+          - [Efficient Estimation of Word Representations in Vector Space, 'https://arxiv.org/abs/1301.3781']
+
+      - id: glove
+        name: GloVe
+        year: 2014
+        idea: Count how often words appear near one another across a corpus. GloVe trained vectors to reflect the logarithm of these counts. Very different neighbors can reveal subtle relationships.
+        change: Modern language models usually learn their input embeddings alongside the rest of the network. Static embeddings remain a compact option for simple similarity tasks.
+        demo: counts
+        papers:
+          - [GloVe, 'https://aclanthology.org/D14-1162/']
+
+      - id: lstm
+        name: Long Short-Term Memory
+        year: 1997
+        idea: An LSTM carries a memory cell through a sequence. Gates regulate what enters the cell and what becomes visible. Later versions added a forget gate to decide how much old information to keep.
+        change: Transformers made it easier to process many training positions in parallel. The idea of a compact state remains attractive when storing every past token costs too much.
+        demo: gate
+        papers:
+          - [Long Short-Term Memory, 'https://doi.org/10.1162/neco.1997.9.8.1735']
+          - [Learning to Forget, 'https://doi.org/10.1162/089976600300015015']
+
+      - id: gru
+        name: Gated Recurrent Unit
+        year: 2014
+        idea: The GRU gave recurrent networks a simpler memory mechanism. Its update gate mixes a previous hidden state with a proposed new state, while a reset gate affects how that proposal is made.
+        change: The dependence on the preceding state still limits parallel training. A compact recurrent model remains useful for small streaming workloads.
+        demo: mix
+        papers:
+          - [Learning Phrase Representations using RNN Encoder-Decoder, 'https://arxiv.org/abs/1406.1078']
+
+      - id: seq2seq
+        name: One Vector for a Sentence
+        year: 2014
+        idea: An early sequence-to-sequence translator read a whole sentence and handed a fixed-size state to a decoder. Source and translation could have different lengths.
+        change: For long sentences, details had to survive a very narrow passage. Attention let the decoder revisit individual source positions while choosing each new word.
+        demo: flow
+        views:
+          - label: Fixed state
+            steps: [Sentence, One state, Decoder]
+            note: The entire message must fit through one fixed-size interface.
+          - label: Attention
+            steps: [Token states, Selection, Decoder]
+            note: Each new output word gets a fresh weighted combination of source states.
+        papers:
+          - [Sequence to Sequence Learning with Neural Networks, 'https://arxiv.org/abs/1409.3215']
+          - [Neural Machine Translation by Jointly Learning to Align and Translate, 'https://arxiv.org/abs/1409.0473']
+
+      - id: elmo
+        name: ELMo
+        year: 2018
+        idea: ELMo combined the internal layers of forward and backward language models. Each word received a representation shaped by the sentence around it. An existing task model could borrow these features.
+        change: Transformer pretraining displaced the bidirectional LSTM recipe. Contextual word representations became so familiar that it is easy to forget how surprising they once were.
+        demo: context
+        start: 1
+        papers:
+          - [Deep Contextualized Word Representations, 'https://arxiv.org/abs/1802.05365']
+
+      - id: nsp
+        name: Next Sentence Prediction
+        year: 2018
+        idea: An early Transformer experiment from BERT. Half the time, a second segment really followed the first. The rest of the time, it came from elsewhere. The task was to tell them apart.
+        change: RoBERTa found that training on longer contiguous passages without this extra loss could match or improve downstream performance. The classification task largely faded from pretraining.
+        demo: sentence
+        papers:
+          - [BERT, 'https://arxiv.org/abs/1810.04805']
+          - [RoBERTa, 'https://arxiv.org/abs/1907.11692']
+
+  - id: reversal
+    name: The Reversal Trick
+    image: reverse.webp
+    alt: An antique typewriter under an arch of flying brass letters
+    color: '#492123'
+    intro: A single experiment from 2014. An unusual reading order made an early translation system surprisingly good at its job.
+    exhibits:
+      - id: reverse
+        name: Reading Backwards
+        year: 2014
+        idea: The translator’s LSTM finished reading the input before it produced any output. By then, the opening words were a distant memory. The researchers tried reversing the words of the source sentence while leaving the translation in its normal order.
+        change: The first source words now sat close to the first words the decoder needed to write. The average distance between corresponding words did not change, but some connections became much shorter. Attention later gave the decoder direct access to earlier words.
+        demo: reverse
+        sentence: I love drinking coffee
+        papers:
+          - [Sequence to Sequence Learning with Neural Networks · §3.3, 'https://arxiv.org/abs/1409.3215']
+          - [Neural Machine Translation by Jointly Learning to Align and Translate, 'https://arxiv.org/abs/1409.0473']
+
+  - id: future
+    name: Future Relics
+    image: future.webp
+    alt: A floating prism in a violet gallery under a shaft of light
+    color: '#332747'
+    intro: Which of today’s defaults will earn a museum label? Test the trade-offs that could shape the next generation of models.
+    forecast: true
+    exhibits:
+      - id: full-attention
+        name: Full Attention at Every Layer
+        idea: A causal attention layer can look at every earlier token. Repeat this in every layer and even a short answer may repeatedly scan an entire book.
+        change: Could a few global layers handle distant references while the rest focus on nearby words? Test long-range retrieval as well as speed. A small window can lose the detail a question depends on.
+        demo: window
+        papers:
+          - [Longformer, 'https://arxiv.org/abs/2004.05150']
+          - [Gemma 3 Technical Report, 'https://arxiv.org/abs/2503.19786']
+
+      - id: gqa
+        name: Grouped-Query Attention
+        idea: Sharing keys and values within groups gives a useful balance between cache size and the freedom of individual heads.
+        change: Could a model learn what to store? Multi-head latent attention caches a compact representation of keys and values along with positional information. The trade-off depends on model size and hardware support.
+        demo: heads
+        start: 2
+        papers:
+          - [Grouped-Query Attention, 'https://arxiv.org/abs/2305.13245']
+          - [DeepSeek-V2, 'https://arxiv.org/abs/2405.04434']
+
+      - id: layer-cache
+        name: A KV Cache for Every Layer
+        idea: Each attention layer usually keeps its own keys and values. In a stack of similar full-attention layers, doubling the depth doubles this part of the memory bill.
+        change: Can neighboring layers read the same cache? Cross-layer attention could save memory while leaving queries independent. The open question is how much specialization the shared representations give up.
+        demo: cache
+        papers:
+          - [Reducing Transformer Key-Value Cache Size with Cross-Layer Attention, 'https://arxiv.org/abs/2405.12981']
+
+      - id: unique-weights
+        name: Unique Weights at Every Layer
+        idea: A conventional stack learns a new set of weights for each layer. Deeper computation typically requires more parameters.
+        change: A looped Transformer can apply a smaller block repeatedly. Reusing weights saves parameter storage. Each pass still costs computation and may need its own KV state. Can models learn when another pass will help?
+        demo: loop
+        papers:
+          - [Universal Transformers, 'https://arxiv.org/abs/1807.03819']
+
+      - id: fixed-depth
+        name: Fixed Computation Depth
+        idea: In a conventional Transformer, a predictable punctuation mark travels through just as many layers as a surprising new term.
+        change: Could a router spend extra computation only on selected token positions? A smaller arithmetic budget is promising, but irregular execution can also leave parallel hardware idle.
+        demo: depth
+        papers:
+          - [Mixture-of-Depths, 'https://arxiv.org/abs/2404.02258']
+
+      - id: single-token
+        name: One Token per Forward Pass
+        idea: Ordinary autoregressive decoding runs the model once per new token. That repeated trip through the weights can dominate latency at low batch sizes.
+        change: A model can learn to propose extra tokens. Speculative decoding verifies a draft and keeps its accepted prefix. How often must the proposals match to justify their cost?
+        demo: draft
+        papers:
+          - [Better & Faster Large Language Models via Multi-token Prediction, 'https://arxiv.org/abs/2404.19737']
+          - [DeepSeek-V3, 'https://arxiv.org/abs/2412.19437']
+
+      - id: precision
+        name: One Precision for All Layers
+        idea: A single weight format simplifies storage and execution. But layers can differ in their sensitivity to rounding.
+        change: Would some layers benefit from more bits while others make do with fewer? Mixed precision already exists. Efficient hardware kernels and measured quality will decide when a more detailed allocation is worthwhile.
+        demo: bits
+        papers:
+          - [HAWQ, 'https://arxiv.org/abs/1905.03696']
+          - [Q-Strata, 'https://arxiv.org/abs/2608.30564']
+
+      - id: rope
+        name: RoPE in Every Layer
+        idea: Rotary position embedding gives queries and keys a position-dependent rotation. Many familiar models apply this treatment to every attention layer.
+        change: What if some layers attend without an explicit position signal? Other layers may already have encoded useful information about order. Retrieval over long passages is one way to test the compromise.
+        demo: position
+        papers:
+          - [RoFormer, 'https://arxiv.org/abs/2104.09864']
+          - [How Local Mixing Encodes Relative Position in Global NoPE Attention, 'https://arxiv.org/abs/2609.38109']

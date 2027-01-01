@@ -1,0 +1,12 @@
+# GitHub Pages builds from main, /(root). No custom plugins required.
+title: The LLM Museum
+exclude:
+  - tools
+  - README.md
+  - CURATING.md
+  - requirements.txt
+  - tests
+  - dist
+  - Gemfile
+  - Gemfile.lock
+  - vendor
